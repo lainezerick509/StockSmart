@@ -281,3 +281,90 @@ td {
         grid-template-columns: 1fr;
     }
 }
+
+
+
+
+/* =================================
+   MODULO DE INVENTARIO - STOCKSMART
+   ================================= */
+
+.campo select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d1d9e6;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #142943;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.campo select:focus {
+    border-color: #315b85;
+}
+
+.buscador-inventario {
+    width: 100%;
+    max-width: 400px;
+    padding: 12px 15px;
+    margin: 15px 0 20px;
+    border: 1px solid #d1d9e6;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.buscador-inventario:focus {
+    border-color: #315b85;
+}
+
+.movimiento-entrada {
+    background: #dcfce7;
+    color: #166534;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.movimiento-salida {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.estado-agotado {
+    background: #fee2e2;
+    color: #991b1b;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.inventario-mensaje {
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    background: #e0edff;
+    color: #142943;
+}
+
+.inventario-mensaje.exito {
+    background: #dcfce7;
+    color: #166534;
+    border-left: 4px solid #22c55e;
+}
+
+.inventario-mensaje.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border-left: 4px solid #ef4444;
+}
+

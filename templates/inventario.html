@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>StockSmart | Inventario</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <style>
+        .inventario-pagina .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .inventario-pagina .actividad {
+            margin-bottom: 24px;
+        }
+
+        .inventario-vacio {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 16px;
+            padding: 40px 20px;
+        }
+
+        .inventario-vacio-icono {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 85px;
+            height: 85px;
+            font-size: 42px;
+            background: #eff4f9;
+            border-radius: 20px;
+        }
+
+        .inventario-vacio h3 {
+            color: #142943;
+            font-size: 21px;
+            margin: 0;
+        }
+
+        .inventario-vacio p {
+            color: #64748b;
+            max-width: 500px;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .inventario-vacio .boton-inventario {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: static;
+            width: auto;
+            margin-top: 10px;
+            padding: 14px 26px;
+            background: #142943;
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 9px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .inventario-vacio .boton-inventario:hover {
+            background: #315b85;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(20, 41, 67, 0.2);
+        }
+
+        .campo select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d1d9e6;
+            border-radius: 8px;
+            background: white;
+            color: #142943;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .buscador-inventario {
+            width: 100%;
+            max-width: 400px;
+            padding: 12px 15px;
+            margin: 15px 0 20px;
+            border: 1px solid #d1d9e6;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .movimiento-entrada {
+            background: #dcfce7;
+            color: #166534;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .movimiento-salida,
+        .estado-agotado {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .inventario-mensaje {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            background: #e0edff;
+            color: #142943;
+        }
+
+        .inventario-mensaje.exito {
+            background: #dcfce7;
+            color: #166534;
+            border-left: 4px solid #22c55e;
+        }
+
+        .inventario-mensaje.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .tabla-vacia {
+            text-align: center;
+            color: #64748b;
+            padding: 25px !important;
+        }
+
+        @media (max-width: 900px) {
+            .inventario-pagina .tarjetas {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <div class="logo">StockSmart</div>
+
+        <div class="subtitulo-logo">
+            GESTIÓN INTELIGENTE
+        </div>
+
+        <nav class="menu">
+
+            <a href="/">▦ Panel principal</a>
+
+            <a href="/productos">📦 Productos</a>
+
+            <a href="/inventario" class="activo">
+                🏬 Inventario
+            </a>
+
+            <a href="#">🛒 Ventas</a>
+
+            <a href="#">📊 Reportes</a>
+
+            <a href="#">🧠 Predicciones</a>
+
+        </nav>
+
+    </aside>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenido inventario-pagina">
+
+        <header class="encabezado">
+
+            <div>
+                <h1>Gestión de inventario</h1>
+                <p>Control de existencias, entradas y salidas.</p>
+            </div>
+
+            <div class="usuario">
+                Administrador
+            </div>
+
+        </header>
+
+
+        <!-- MENSAJES -->
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+
+            {% for categoria, mensaje in mensajes %}
+
+                <div class="inventario-mensaje {{ categoria }}">
+                    {{ mensaje }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- TARJETAS -->
+        <section class="tarjetas">
+
+            <div class="tarjeta">
+                <div class="icono">📦</div>
+                <h3>Total de productos</h3>
+                <h2>{{ total_productos }}</h2>
+            </div>
+
+            <div class="tarjeta">
+                <div class="icono">🏬</div>
+                <h3>Unidades disponibles</h3>
+                <h2>{{ total_unidades }}</h2>
+            </div>
+
+            <div class="tarjeta">
+                <div class="icono">⚠️</div>
+                <h3>Productos con stock bajo</h3>
+                <h2>{{ stock_bajo }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- REGISTRAR MOVIMIENTO -->
+        <section class="actividad">
+
+            <h2>Registrar movimiento</h2>
+
+            {% if productos %}
+
+            <form method="POST"
+                  action="{{ url_for('inventario') }}"
+                  class="formulario">
+
+                <div class="campo">
+
+                    <label for="producto_id">Producto</label>
+
+                    <select id="producto_id"
+                            name="producto_id" required>
+
+                        <option value="">
+                            Seleccionar producto
+                        </option>
+
+                        {% for producto in productos %}
+
+                        <option value="{{ producto.id }}">
+
+                            {{ producto.nombre }}
+                            (Stock: {{ producto.cantidad }})
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="tipo">
+                        Tipo de movimiento
+                    </label>
+
+                    <select id="tipo" name="tipo" required>
+
+                        <option value="Entrada">
+                            Entrada de mercancía
+                        </option>
+
+                        <option value="Salida">
+                            Salida de mercancía
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="cantidad">Cantidad</label>
+
+                    <input type="number"
+                           id="cantidad"
+                           name="cantidad"
+                           min="1"
+                           placeholder="Ejemplo: 10"
+                           required>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="motivo">
+                        Motivo del movimiento
+                    </label>
+
+                    <input type="text"
+                           id="motivo"
+                           name="motivo"
+                           placeholder="Compra, devolución, pérdida...">
+
+                </div>
+
+                <button type="submit" class="boton">
+                    Registrar movimiento
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <div class="inventario-vacio">
+
+                <div class="inventario-vacio-icono">
+                    📦
+                </div>
+
+                <h3>Aún no tienes productos registrados</h3>
+
+                <p>
+                    Agrega tu primer producto para comenzar
+                    a gestionar las entradas y salidas
+                    de tu inventario.
+                </p>
+
+                <a href="/productos" class="boton-inventario">
+                    + Registrar producto
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- EXISTENCIAS ACTUALES -->
+        <section class="actividad">
+
+            <h2>Existencias actuales</h2>
+
+            <input type="search"
+                   id="buscar"
+                   class="buscador-inventario"
+                   aria-label="Buscar productos"
+                   placeholder="Buscar producto o categoría...">
+
+            <div class="tabla-contenedor">
+
+                <table id="tabla-inventario">
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th>Existencias</th>
+                            <th>Stock mínimo</th>
+                            <th>Estado</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for producto in productos %}
+
+                        <tr class="fila-producto">
+
+                            <td>{{ producto.id }}</td>
+
+                            <td>{{ producto.nombre }}</td>
+
+                            <td>{{ producto.categoria }}</td>
+
+                            <td>{{ producto.cantidad }}</td>
+
+                            <td>{{ producto.stock_minimo }}</td>
+
+                            <td>
+
+                                {% if producto.cantidad == 0 %}
+
+                                <span class="estado-agotado">
+                                    Agotado
+                                </span>
+
+                                {% elif producto.cantidad <= producto.stock_minimo %}
+
+                                <span class="estado-bajo">
+                                    Stock bajo
+                                </span>
+
+                                {% else %}
+
+                                <span class="estado-normal">
+                                    Disponible
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6" class="tabla-vacia">
+                                No hay productos registrados.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                        <tr id="sin-resultados" hidden>
+
+                            <td colspan="6" class="tabla-vacia">
+                                No se encontraron productos.
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- HISTORIAL DE MOVIMIENTOS -->
+        <section class="actividad">
+
+            <h2>Historial de movimientos</h2>
+
+            <div class="tabla-contenedor">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Movimiento</th>
+                            <th>Cantidad</th>
+                            <th>Stock anterior</th>
+                            <th>Stock actual</th>
+                            <th>Motivo</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for movimiento in movimientos %}
+
+                        <tr>
+
+                            <td>{{ movimiento.fecha }}</td>
+
+                            <td>{{ movimiento.nombre }}</td>
+
+                            <td>
+
+                                {% if movimiento.tipo == "Entrada" %}
+
+                                <span class="movimiento-entrada">
+                                    Entrada
+                                </span>
+
+                                {% else %}
+
+                                <span class="movimiento-salida">
+                                    Salida
+                                </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>{{ movimiento.cantidad }}</td>
+
+                            <td>{{ movimiento.stock_anterior }}</td>
+
+                            <td>{{ movimiento.stock_actual }}</td>
+
+                            <td>
+                                {{ movimiento.motivo or "Sin motivo" }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="7" class="tabla-vacia">
+                                No hay movimientos registrados.
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- BUSCADOR DE PRODUCTOS -->
+<script>
+
+    const buscador = document.getElementById("buscar");
+
+    const filas = document.querySelectorAll(
+        "#tabla-inventario .fila-producto"
+    );
+
+    const sinResultados = document.getElementById(
+        "sin-resultados"
+    );
+
+    buscador.addEventListener("input", function () {
+
+        const texto = this.value.toLowerCase().trim();
+
+        let coincidencias = 0;
+
+        filas.forEach(function (fila) {
+
+            const nombre = fila.cells[1].textContent.toLowerCase();
+
+            const categoria = fila.cells[2].textContent.toLowerCase();
+
+            const coincide =
+                nombre.includes(texto) ||
+                categoria.includes(texto);
+
+            fila.style.display = coincide ? "" : "none";
+
+            if (coincide) {
+                coincidencias++;
+            }
+
+        });
+
+        sinResultados.hidden =
+            coincidencias > 0 || filas.length === 0;
+
+    });
+
+</script>
+
+</body>
+
+</html>
+
