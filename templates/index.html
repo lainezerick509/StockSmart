@@ -1,65 +1,16 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% extends "base.html" %}
 
-    <title>StockSmart | Panel principal</title>
+{% block titulo %}Panel principal{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/styles.css') }}">
-</head>
+{% block encabezado %}Panel principal{% endblock %}
 
-<body>
+{% block subtitulo %}
+Bienvenido al sistema de gestión StockSmart.
+{% endblock %}
 
-<div class="contenedor">
+{% block contenido %}
 
-    <!-- MENU LATERAL -->
-    <aside class="sidebar">
-
-        <div class="logo">StockSmart</div>
-
-        <div class="subtitulo-logo">
-            GESTIÓN INTELIGENTE
-        </div>
-
-        <nav class="menu">
-
-            <a href="/" class="activo">▦ Panel principal</a>
-
-            <a href="/productos">📦 Productos</a>
-
-            <a href="/inventario">🏬 Inventario</a>
-
-            <a href="#">🛒 Ventas</a>
-
-            <a href="#">📊 Reportes</a>
-
-            <a href="#">🧠 Predicciones</a>
-
-        </nav>
-
-    </aside>
-
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="contenido">
-
-        <header class="encabezado">
-
-            <div>
-                <h1>Panel principal</h1>
-                <p>Bienvenido al sistema de gestión StockSmart.</p>
-            </div>
-
-            <div class="usuario">
-                Administrador
-            </div>
-
-        </header>
-
-
-        <!-- TARJETAS DE INFORMACION -->
+<!-- TARJETAS DE INFORMACION -->
         <section class="tarjetas">
 
             <div class="tarjeta">
@@ -71,7 +22,7 @@
             <div class="tarjeta">
                 <div class="icono">💰</div>
                 <h3>Ventas registradas</h3>
-                <h2>$0.00</h2>
+                <h2>{{ ventas_registradas }}</h2>
             </div>
 
             <div class="tarjeta">
@@ -83,7 +34,7 @@
             <div class="tarjeta">
                 <div class="icono">🏬</div>
                 <h3>Unidades disponibles</h3>
-                <h2>{{total_unidades}}</h2>
+                <h2>{{ total_unidades }}</h2>
             </div>
 
         </section>
@@ -94,16 +45,57 @@
 
             <h2>Actividad reciente</h2>
 
-            <p>
-                Aquí aparecerán los movimientos del inventario,
-                las entradas de productos y las ventas realizadas.
-            </p>
+            {% if actividad_reciente %}
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Actividad</th>
+                            <th>Producto</th>
+                            <th>Cantidad</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for actividad in actividad_reciente %}
+                        <tr>
+                            <td>{{ actividad.fecha }}</td>
+
+                            <td>
+                                {% if actividad.tipo == 'Entrada' %}
+                                    <span class="movimiento-entrada">
+                                        Entrada
+                                    </span>
+                                {% elif actividad.tipo == 'Salida' %}
+                                    <span class="movimiento-salida">
+                                        Salida
+                                    </span>
+                                {% else %}
+                                    <span class="estado-normal">
+                                        Venta
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ actividad.producto or 'Sin producto' }}</td>
+
+                            <td>{{ actividad.cantidad }}</td>
+
+                            <td>{{ actividad.detalle or '-' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+
+            <p>No hay actividades registradas todavía.</p>
+
+            {% endif %}
 
         </section>
-
-    </main>
-
-</div>
-
-</body>
-</html>
+{% endblock %}

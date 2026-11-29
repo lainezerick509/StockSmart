@@ -1,4 +1,3 @@
-
 import sqlite3
 import os
 
@@ -25,7 +24,7 @@ def init_db():
 
     connection = get_db_connection()
 
-    # Tabla original de productos
+    # TABLA DE PRODUCTOS
     connection.execute("""
         CREATE TABLE IF NOT EXISTS productos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,7 +37,7 @@ def init_db():
         )
     """)
 
-    # Nueva tabla de movimientos del inventario
+    # TABLA DE MOVIMIENTOS DEL INVENTARIO
     connection.execute("""
         CREATE TABLE IF NOT EXISTS movimientos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,7 +54,33 @@ def init_db():
         )
     """)
 
+    # TABLA PRINCIPAL DE VENTAS
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS ventas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            total REAL NOT NULL,
+            fecha TEXT DEFAULT
+                (datetime('now', 'localtime'))
+        )
+    """)
+
+    # TABLA DE DETALLES DE VENTAS
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS detalle_ventas (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            venta_id INTEGER NOT NULL,
+            producto_id INTEGER NOT NULL,
+            cantidad INTEGER NOT NULL CHECK(cantidad > 0),
+            precio_unitario REAL NOT NULL,
+            subtotal REAL NOT NULL,
+
+            FOREIGN KEY (venta_id)
+                REFERENCES ventas(id),
+
+            FOREIGN KEY (producto_id)
+                REFERENCES productos(id)
+        )
+    """)
+
     connection.commit()
     connection.close()
-
-

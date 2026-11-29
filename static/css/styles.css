@@ -1,3 +1,4 @@
+
 * {
     margin: 0;
     padding: 0;
@@ -282,9 +283,6 @@ td {
     }
 }
 
-
-
-
 /* =================================
    MODULO DE INVENTARIO - STOCKSMART
    ================================= */
@@ -368,3 +366,238 @@ td {
     border-left: 4px solid #ef4444;
 }
 
+/* =================================
+   AJUSTES DE STOCKSMART
+   ================================= */
+
+.ajustes-contenedor {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.boton-ajustes {
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 16px;
+    transition: background 0.2s;
+}
+
+.boton-ajustes:hover {
+    background: #E2E8F0;
+}
+
+.boton-ajustes:focus-visible {
+    outline: 2px solid #315b85;
+    outline-offset: 3px;
+}
+
+/* MENU DESPLEGABLE */
+
+.menu-ajustes {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 280px;
+    max-width: calc(100vw - 40px);
+    background: white;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+    z-index: 1000;
+}
+
+.menu-ajustes[hidden] {
+    display: none;
+}
+
+.menu-ajustes h3 {
+    color: #142B4A;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.opcion-ajustes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.opcion-ajustes:last-child {
+    margin-bottom: 0;
+}
+
+.opcion-ajustes label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #334155;
+}
+
+.opcion-ajustes select {
+    width: 100%;
+    padding: 10px;
+    background: white;
+    color: #142B4A;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.opcion-ajustes select:focus {
+    outline: 2px solid #315b85;
+    outline-offset: 1px;
+}
+
+/* =================================
+   ESTILOS DE LETRA
+   ================================= */
+
+body {
+    font-family: var(--fuente-sistema, Arial), sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+}
+
+/* =================================
+   MODO OSCURO
+   ================================= */
+
+body.modo-oscuro {
+    background: #0F172A;
+    color: #E2E8F0;
+    color-scheme: dark;
+}
+
+body.modo-oscuro .sidebar {
+    background: #0B1628;
+}
+
+body.modo-oscuro .menu a:hover,
+body.modo-oscuro .menu a.activo {
+    background: #294B70;
+    color: white;
+}
+
+body.modo-oscuro .encabezado h1,
+body.modo-oscuro .tarjeta h2,
+body.modo-oscuro .actividad h2,
+body.modo-oscuro .menu-ajustes h3 {
+    color: #F1F5F9;
+}
+
+body.modo-oscuro .encabezado p,
+body.modo-oscuro .tarjeta h3,
+body.modo-oscuro .actividad p {
+    color: #CBD5E1;
+}
+
+body.modo-oscuro .tarjeta,
+body.modo-oscuro .actividad,
+body.modo-oscuro .menu-ajustes {
+    background: #1E293B;
+    border-color: #334155;
+}
+
+body.modo-oscuro .usuario {
+    background: #1E293B;
+    color: #F1F5F9;
+}
+
+body.modo-oscuro .boton-ajustes:hover {
+    background: #334155;
+}
+
+/* FORMULARIOS EN MODO OSCURO */
+
+body.modo-oscuro .campo label,
+body.modo-oscuro .opcion-ajustes label {
+    color: #E2E8F0;
+}
+
+body.modo-oscuro input,
+body.modo-oscuro select,
+body.modo-oscuro textarea {
+    background: #0F172A;
+    color: #F1F5F9;
+    border-color: #475569;
+}
+
+body.modo-oscuro input::placeholder,
+body.modo-oscuro textarea::placeholder {
+    color: #94A3B8;
+}
+
+body.modo-oscuro .boton {
+    background: #294B70;
+    color: white;
+}
+
+body.modo-oscuro .boton:hover {
+    background: #315b85;
+}
+
+/* TABLAS EN MODO OSCURO */
+
+body.modo-oscuro table {
+    color: #E2E8F0;
+}
+
+body.modo-oscuro th {
+    background: #0F172A;
+    color: #F1F5F9;
+}
+
+body.modo-oscuro td {
+    border-bottom-color: #334155;
+}
+
+/* ESTADOS EN MODO OSCURO */
+
+body.modo-oscuro .estado-normal,
+body.modo-oscuro .movimiento-entrada {
+    background: #14532D;
+    color: #BBF7D0;
+}
+
+body.modo-oscuro .estado-bajo,
+body.modo-oscuro .estado-agotado,
+body.modo-oscuro .movimiento-salida {
+    background: #7F1D1D;
+    color: #FECACA;
+}
+
+/* MENSAJES EN MODO OSCURO */
+
+body.modo-oscuro .mensaje,
+body.modo-oscuro .inventario-mensaje {
+    background: #1E3A5F;
+    color: #DBEAFE;
+}
+
+body.modo-oscuro .inventario-mensaje.exito {
+    background: #14532D;
+    color: #BBF7D0;
+}
+
+body.modo-oscuro .inventario-mensaje.error {
+    background: #7F1D1D;
+    color: #FECACA;
+}
+
+/* AJUSTES EN PANTALLAS PEQUEÑAS */
+
+@media (max-width: 650px) {
+    .menu-ajustes {
+        left: 0;
+        right: auto;
+    }
+}

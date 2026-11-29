@@ -1,17 +1,13 @@
+{% extends "base.html" %}
 
-<!DOCTYPE html>
-<html lang="es">
+{% block titulo %}Inventario{% endblock %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block encabezado %}Gestión de inventario{% endblock %}
 
-    <title>StockSmart | Inventario</title>
+{% block subtitulo %}Control de existencias, entradas y salidas.{% endblock %}
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/styles.css') }}">
-
-    <style>
+{% block estilos %}
+<style>
         .inventario-pagina .tarjetas {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -150,61 +146,11 @@
             }
         }
     </style>
+{% endblock %}
 
-</head>
-
-<body>
-
-<div class="contenedor">
-
-    <!-- MENU LATERAL -->
-    <aside class="sidebar">
-
-        <div class="logo">StockSmart</div>
-
-        <div class="subtitulo-logo">
-            GESTIÓN INTELIGENTE
-        </div>
-
-        <nav class="menu">
-
-            <a href="/">▦ Panel principal</a>
-
-            <a href="/productos">📦 Productos</a>
-
-            <a href="/inventario" class="activo">
-                🏬 Inventario
-            </a>
-
-            <a href="#">🛒 Ventas</a>
-
-            <a href="#">📊 Reportes</a>
-
-            <a href="#">🧠 Predicciones</a>
-
-        </nav>
-
-    </aside>
-
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <main class="contenido inventario-pagina">
-
-        <header class="encabezado">
-
-            <div>
-                <h1>Gestión de inventario</h1>
-                <p>Control de existencias, entradas y salidas.</p>
-            </div>
-
-            <div class="usuario">
-                Administrador
-            </div>
-
-        </header>
-
-
-        <!-- MENSAJES -->
+{% block contenido %}
+<div class="inventario-pagina">
+<!-- MENSAJES -->
         {% with mensajes = get_flashed_messages(with_categories=true) %}
 
             {% for categoria, mensaje in mensajes %}
@@ -539,13 +485,10 @@
             </div>
 
         </section>
-
-    </main>
-
 </div>
+{% endblock %}
 
-
-<!-- BUSCADOR DE PRODUCTOS -->
+{% block scripts %}
 <script>
 
     const buscador = document.getElementById("buscar");
@@ -588,8 +531,4 @@
     });
 
 </script>
-
-</body>
-
-</html>
-
+{% endblock %}

@@ -26,6 +26,50 @@ def inicio():
         FROM productos
         WHERE cantidad <= stock_minimo
     """).fetchone()[0]
+    
+    # Cantidad de ventas registradas
+    ventas_registradas = connection.execute("""
+        SELECT COUNT(*) FROM ventas
+    """).fetchone()[0]
+
+    # Total de ingresos por ventas
+    total_ventas = connection.execute("""
+        SELECT COALESCE(SUM(total), 0)
+        FROM ventas
+    """).fetchone()[0]
+    
+    # ACTIVIDAD RECIENTE: MOVIMIENTOS Y VENTAS
+    actividad_reciente = connection.execute("""
+        SELECT *
+        FROM (
+            SELECT
+                movimientos.fecha AS fecha,
+                movimientos.tipo AS tipo,
+                productos.nombre AS producto,
+                movimientos.cantidad AS cantidad,
+                movimientos.motivo AS detalle
+            FROM movimientos
+            INNER JOIN productos
+                ON movimientos.producto_id = productos.id
+
+            UNION ALL
+
+            SELECT
+                ventas.fecha AS fecha,
+                'Venta' AS tipo,
+                GROUP_CONCAT(productos.nombre, ', ') AS producto,
+                SUM(detalle_ventas.cantidad) AS cantidad,
+                'Venta #' || ventas.id AS detalle
+            FROM ventas
+            LEFT JOIN detalle_ventas
+                ON ventas.id = detalle_ventas.venta_id
+            LEFT JOIN productos
+                ON detalle_ventas.producto_id = productos.id
+            GROUP BY ventas.id
+        )
+        ORDER BY fecha DESC
+        LIMIT 10
+    """).fetchall()
 
     connection.close()
 
@@ -33,14 +77,17 @@ def inicio():
         "index.html",
         total_productos=total_productos,
         total_unidades=total_unidades,
-        stock_bajo=stock_bajo
+        stock_bajo=stock_bajo,
+        ventas_registradas=ventas_registradas,
+        total_ventas=total_ventas,
+        actividad_reciente=actividad_reciente
     )
 
 
 # MODULO DE PRODUCTOS
+# MODULO DE PRODUCTOS
 @app.route("/productos", methods=["GET", "POST"])
 def productos():
-
     if request.method == "POST":
 
         nombre = request.form.get("nombre", "").strip()
@@ -52,10 +99,10 @@ def productos():
             stock_minimo = int(request.form.get("stock_minimo", "5"))
 
             if not nombre or not categoria:
-                raise ValueError("Completa todos los campos.")
+                raise ValueError()
 
             if precio < 0 or cantidad < 0 or stock_minimo < 0:
-                raise ValueError("No se permiten valores negativos.")
+                raise ValueError()
 
         except ValueError:
             flash("Verifica los datos ingresados. Hay valores incorrectos.")
@@ -63,17 +110,98 @@ def productos():
 
         connection = get_db_connection()
 
-        connection.execute("""
-            INSERT INTO productos
-            (nombre, categoria, precio, cantidad, stock_minimo)
+        try:
+            connection.execute("BEGIN IMMEDIATE")
 
-            VALUES (?, ?, ?, ?, ?)
-        """, (nombre, categoria, precio, cantidad, stock_minimo))
+            # Buscar producto existente por nombre y categoria
+            producto_existente = connection.execute("""
+                SELECT * FROM productos
+                WHERE LOWER(TRIM(nombre)) = LOWER(TRIM(?))
+                AND LOWER(TRIM(categoria)) = LOWER(TRIM(?))
+                ORDER BY id ASC
+                LIMIT 1
+            """, (nombre, categoria)).fetchone()
 
-        connection.commit()
-        connection.close()
+            if producto_existente:
 
-        flash("¡Producto registrado correctamente!")
+                # Sumar la cantidad al producto existente
+                producto_id = producto_existente["id"]
+                stock_anterior = producto_existente["cantidad"]
+                stock_actual = stock_anterior + cantidad
+
+                connection.execute("""
+                    UPDATE productos
+                    SET cantidad = ?
+                    WHERE id = ?
+                """, (stock_actual, producto_id))
+
+                # Registrar la entrada de reposicion
+                if cantidad > 0:
+                    connection.execute("""
+                        INSERT INTO movimientos
+                        (producto_id, tipo, cantidad,
+                         stock_anterior, stock_actual, motivo)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    """, (
+                        producto_id,
+                        "Entrada",
+                        cantidad,
+                        stock_anterior,
+                        stock_actual,
+                        "Reposicion de inventario"
+                    ))
+
+                mensaje = (
+                    f"El producto ya existia. "
+                    f"Se sumaron {cantidad} unidades. "
+                    f"Stock actual: {stock_actual}."
+                )
+
+            else:
+
+                # Registrar producto nuevo
+                cursor = connection.execute("""
+                    INSERT INTO productos
+                    (nombre, categoria, precio, cantidad, stock_minimo)
+                    VALUES (?, ?, ?, ?, ?)
+                """, (
+                    nombre,
+                    categoria,
+                    precio,
+                    cantidad,
+                    stock_minimo
+                ))
+
+                producto_id = cursor.lastrowid
+
+                # Registrar entrada inicial
+                if cantidad > 0:
+                    connection.execute("""
+                        INSERT INTO movimientos
+                        (producto_id, tipo, cantidad,
+                         stock_anterior, stock_actual, motivo)
+                        VALUES (?, ?, ?, ?, ?, ?)
+                    """, (
+                        producto_id,
+                        "Entrada",
+                        cantidad,
+                        0,
+                        cantidad,
+                        "Registro inicial de producto"
+                    ))
+
+                mensaje = "¡Producto registrado correctamente!"
+
+            connection.commit()
+            flash(mensaje)
+
+        except Exception as error:
+            connection.rollback()
+            print("Error al registrar producto:", error)
+            flash("Ocurrio un error al registrar el producto.")
+
+        finally:
+            connection.close()
 
         return redirect(url_for("productos"))
 
@@ -205,6 +333,150 @@ def inventario():
         stock_bajo=stock_bajo
     )
 
+# MODULO DE VENTAS
+@app.route("/ventas", methods=["GET", "POST"])
+def ventas():
+
+    if request.method == "POST":
+
+        try:
+            producto_id = int(request.form.get("producto_id", ""))
+            cantidad = int(request.form.get("cantidad", ""))
+
+            if cantidad <= 0:
+                raise ValueError()
+
+        except ValueError:
+            flash("Verifica el producto y la cantidad.", "error")
+            return redirect(url_for("ventas"))
+
+        connection = get_db_connection()
+
+        try:
+            connection.execute("BEGIN IMMEDIATE")
+
+            producto = connection.execute("""
+                SELECT * FROM productos
+                WHERE id = ?
+            """, (producto_id,)).fetchone()
+
+            if producto is None:
+                raise ValueError("El producto no existe.")
+
+            if cantidad > producto["cantidad"]:
+                raise ValueError("No hay suficiente inventario.")
+
+            precio = producto["precio"]
+            subtotal = precio * cantidad
+
+            # Registrar la venta
+            cursor = connection.execute("""
+                INSERT INTO ventas (total)
+                VALUES (?)
+            """, (subtotal,))
+
+            venta_id = cursor.lastrowid
+
+            # Registrar el detalle de la venta
+            connection.execute("""
+                INSERT INTO detalle_ventas
+                (venta_id, producto_id, cantidad,
+                 precio_unitario, subtotal)
+                VALUES (?, ?, ?, ?, ?)
+            """, (
+                venta_id,
+                producto_id,
+                cantidad,
+                precio,
+                subtotal
+            ))
+
+            # Descontar del inventario
+            stock_anterior = producto["cantidad"]
+            stock_actual = stock_anterior - cantidad
+
+            connection.execute("""
+                UPDATE productos
+                SET cantidad = ?
+                WHERE id = ?
+            """, (stock_actual, producto_id))
+
+            # Registrar movimiento de salida
+            connection.execute("""
+                INSERT INTO movimientos
+                (producto_id, tipo, cantidad,
+                 stock_anterior, stock_actual, motivo)
+                VALUES (?, ?, ?, ?, ?, ?)
+            """, (
+                producto_id,
+                "Salida",
+                cantidad,
+                stock_anterior,
+                stock_actual,
+                f"Venta #{venta_id}"
+            ))
+
+            connection.commit()
+
+            flash("¡Venta registrada correctamente!", "exito")
+
+        except ValueError as error:
+            connection.rollback()
+            flash(str(error), "error")
+
+        except Exception:
+            connection.rollback()
+            flash("Ocurrió un error al registrar la venta.", "error")
+
+        finally:
+            connection.close()
+
+        return redirect(url_for("ventas"))
+
+    # Consultar productos disponibles
+    connection = get_db_connection()
+
+    lista_productos = connection.execute("""
+        SELECT * FROM productos
+        WHERE cantidad > 0
+        ORDER BY nombre ASC
+    """).fetchall()
+
+    # Consultar historial de ventas
+    historial_ventas = connection.execute("""
+        SELECT
+            ventas.id,
+            ventas.fecha,
+            ventas.total,
+            GROUP_CONCAT(productos.nombre, ', ') AS productos
+        FROM ventas
+        LEFT JOIN detalle_ventas
+            ON ventas.id = detalle_ventas.venta_id
+        LEFT JOIN productos
+            ON detalle_ventas.producto_id = productos.id
+        GROUP BY ventas.id
+        ORDER BY ventas.id DESC
+    """).fetchall()
+
+    total_ventas = connection.execute("""
+        SELECT COALESCE(SUM(total), 0)
+        FROM ventas
+    """).fetchone()[0]
+
+    cantidad_ventas = connection.execute("""
+        SELECT COUNT(*) FROM ventas
+    """).fetchone()[0]
+
+    connection.close()
+
+    return render_template(
+        "ventas.html",
+        productos=lista_productos,
+        ventas=historial_ventas,
+        total_ventas=total_ventas,
+        cantidad_ventas=cantidad_ventas
+    )
+    
 # INICIAR BASE DE DATOS
 init_db()
 

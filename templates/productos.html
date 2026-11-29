@@ -1,70 +1,13 @@
-<!DOCTYPE html>
-<html lang="es">
+{% extends "base.html" %}
 
-<head>
+{% block titulo %}Productos{% endblock %}
 
-    <meta charset="UTF-8">
+{% block encabezado %}Gestión de productos{% endblock %}
 
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% block subtitulo %}Administra los productos de tu negocio.{% endblock %}
 
-    <title>StockSmart | Productos</title>
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/styles.css') }}">
-
-</head>
-
-<body>
-
-<div class="contenedor">
-
-    <!-- MENU LATERAL -->
-    <aside class="sidebar">
-
-        <div class="logo">StockSmart</div>
-
-        <div class="subtitulo-logo">
-            GESTIÓN INTELIGENTE
-        </div>
-
-        <nav class="menu">
-
-            <a href="/">▦ Panel principal</a>
-
-            <a href="/productos" class="activo">📦 Productos</a>
-
-            <a href="/inventario">🏬 Inventario</a>
-
-            <a href="#">🛒 Ventas</a>
-
-            <a href="#">📊 Reportes</a>
-
-            <a href="#">🧠 Predicciones</a>
-
-        </nav>
-
-    </aside>
-
-
-    <!-- CONTENIDO -->
-    <main class="contenido">
-
-        <header class="encabezado">
-
-            <div>
-                <h1>Gestión de productos</h1>
-
-                <p>Administra los productos de tu negocio.</p>
-            </div>
-
-            <div class="usuario">
-                Administrador
-            </div>
-
-        </header>
-
-
-        <!-- MENSAJES -->
+{% block contenido %}
+<!-- MENSAJES -->
         {% with mensajes = get_flashed_messages() %}
             {% if mensajes %}
                 {% for mensaje in mensajes %}
@@ -219,10 +162,7 @@
             </div>
 
         </section>
+{% endblock %}
 
-    </main>
-
-</div>
-
-</body>
-</html>
+{% block scripts %}
+{% endblock %}

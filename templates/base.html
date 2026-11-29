@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        StockSmart | {% block titulo %}Gestión inteligente{% endblock %}
+    </title>
+
+    <!-- ESTILOS GLOBALES -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    {% block estilos %}{% endblock %}
+
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <!-- MENU LATERAL -->
+    <aside class="sidebar">
+
+        <div class="logo">StockSmart</div>
+
+        <div class="subtitulo-logo">
+            GESTIÓN INTELIGENTE
+        </div>
+
+        <nav class="menu">
+
+            <a href="/" class="{% if request.path == '/' %}activo{% endif %}">
+                ▦ Panel principal
+            </a>
+
+            <a href="/productos" class="{% if request.path == '/productos' %}activo{% endif %}">
+                📦 Productos
+            </a>
+
+            <a href="/inventario" class="{% if request.path == '/inventario' %}activo{% endif %}">
+                🏬 Inventario
+            </a>
+
+            <a href="/ventas" class="{% if request.path == '/ventas' %}activo{% endif %}">
+                🛒 Ventas
+            </a>
+
+            <a href="#">
+                📊 Reportes
+            </a>
+
+            <a href="#">
+                🧠 Predicciones
+            </a>
+
+        </nav>
+
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenido">
+
+        <header class="encabezado">
+
+            <div>
+
+                <h1>
+                    {% block encabezado %}StockSmart{% endblock %}
+                </h1>
+
+                <p>
+                    {% block subtitulo %}{% endblock %}
+                </p>
+
+            </div>
+
+            <!-- AJUSTES GLOBALES -->
+            <div class="ajustes-contenedor">
+
+                <button type="button"
+                        class="usuario boton-ajustes"
+                        id="botonAjustes"
+                        aria-expanded="false"
+                        aria-controls="menuAjustes">
+
+                    ⚙️ Ajustes ▾
+
+                </button>
+
+                <div class="menu-ajustes"
+                     id="menuAjustes" hidden>
+
+                    <h3>Personalizar apariencia</h3>
+
+                    <div class="opcion-ajustes">
+
+                        <label for="temaSistema">
+                            Tema del sistema
+                        </label>
+
+                        <select id="temaSistema">
+
+                            <option value="claro">
+                                ☀️ Modo claro
+                            </option>
+
+                            <option value="oscuro">
+                                🌙 Modo oscuro
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="opcion-ajustes">
+
+                        <label for="fuenteSistema">
+                            Estilo de letra
+                        </label>
+
+                        <select id="fuenteSistema">
+
+                            <option value="original">
+                                Predeterminada
+                            </option>
+
+                            <option value="Arial">
+                                Arial
+                            </option>
+
+                            <option value="Verdana">
+                                Verdana
+                            </option>
+
+                            <option value="Georgia">
+                                Georgia
+                            </option>
+
+                            <option value="Tahoma">
+                                Tahoma
+                            </option>
+
+                            <option value="Segoe UI">
+                                Segoe UI
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </header>
+
+        <!-- CONTENIDO DE CADA MODULO -->
+
+        {% block contenido %}{% endblock %}
+
+    </main>
+
+</div>
+
+<!-- JAVASCRIPT GLOBAL -->
+
+<script src="{{ url_for('static', filename='js/ajustes.js') }}"></script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+
+</html>
