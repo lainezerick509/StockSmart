@@ -3,6 +3,7 @@ venv/
 database/*.db
 database/*.sqlite
 database/*.sqlite3
+!database/stocksmart.db
 __pycache__/
 *.py[cod]
 .env
