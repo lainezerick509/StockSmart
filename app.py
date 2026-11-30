@@ -477,6 +477,108 @@ def ventas():
         cantidad_ventas=cantidad_ventas
     )
     
+
+# =====================================
+# MODULO DE REPORTES
+# =====================================
+
+@app.route("/reportes")
+def reportes():
+
+    connection = get_db_connection()
+
+    # Total de ingresos
+    total_ingresos = connection.execute("""
+        SELECT COALESCE(SUM(total), 0)
+        FROM ventas
+    """).fetchone()[0]
+
+    # Cantidad de ventas
+    cantidad_ventas = connection.execute("""
+        SELECT COUNT(*) FROM ventas
+    """).fetchone()[0]
+
+    # Unidades vendidas
+    unidades_vendidas = connection.execute("""
+        SELECT COALESCE(SUM(cantidad), 0)
+        FROM detalle_ventas
+    """).fetchone()[0]
+
+    # Productos registrados
+    total_productos = connection.execute("""
+        SELECT COUNT(*) FROM productos
+    """).fetchone()[0]
+
+    # Grafica de ingresos por dia
+    ingresos_diarios = connection.execute("""
+        SELECT DATE(fecha) AS fecha,
+               SUM(total) AS total
+        FROM ventas
+        GROUP BY DATE(fecha)
+        ORDER BY DATE(fecha)
+    """).fetchall()
+
+    # Grafica de productos mas vendidos
+    productos_vendidos = connection.execute("""
+        SELECT productos.nombre,
+               SUM(detalle_ventas.cantidad) AS total
+        FROM detalle_ventas
+        INNER JOIN productos
+            ON detalle_ventas.producto_id = productos.id
+        GROUP BY productos.id, productos.nombre
+        ORDER BY total DESC
+        LIMIT 10
+    """).fetchall()
+
+    # Grafica del estado del inventario
+    estado_inventario = connection.execute("""
+        SELECT
+            COUNT(CASE
+                WHEN cantidad > stock_minimo
+                THEN 1 END) AS normal,
+
+            COUNT(CASE
+                WHEN cantidad > 0
+                AND cantidad <= stock_minimo
+                THEN 1 END) AS bajo,
+
+            COUNT(CASE
+                WHEN cantidad = 0
+                THEN 1 END) AS agotado
+
+        FROM productos
+    """).fetchone()
+
+    # Grafica de entradas y salidas
+    movimientos_diarios = connection.execute("""
+        SELECT DATE(fecha) AS fecha,
+
+            SUM(CASE
+                WHEN tipo = 'Entrada'
+                THEN cantidad ELSE 0 END) AS entradas,
+
+            SUM(CASE
+                WHEN tipo = 'Salida'
+                THEN cantidad ELSE 0 END) AS salidas
+
+        FROM movimientos
+        GROUP BY DATE(fecha)
+        ORDER BY DATE(fecha)
+    """).fetchall()
+
+    connection.close()
+
+    return render_template(
+        "reportes.html",
+        total_ingresos=total_ingresos,
+        cantidad_ventas=cantidad_ventas,
+        unidades_vendidas=unidades_vendidas,
+        total_productos=total_productos,
+        ingresos_diarios=[dict(fila) for fila in ingresos_diarios],
+        productos_vendidos=[dict(fila) for fila in productos_vendidos],
+        estado_inventario=dict(estado_inventario),
+        movimientos_diarios=[dict(fila) for fila in movimientos_diarios]
+    )
 # INICIAR BASE DE DATOS
 init_db()
 

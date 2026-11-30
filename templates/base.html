@@ -52,13 +52,12 @@
                 🛒 Ventas
             </a>
 
-            <a href="#">
-                📊 Reportes
-            </a>
+            <a href="/reportes"
+   class="{% if request.path == '/reportes' %}activo{% endif %}">
+    📊 Reportes
+</a>
 
-            <a href="#">
-                🧠 Predicciones
-            </a>
+            
 
         </nav>
 
