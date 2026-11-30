@@ -1,0 +1,106 @@
+
+{% extends "base.html" %}
+
+{% block titulo %}Reportes{% endblock %}
+
+{% block encabezado %}Reportes{% endblock %}
+
+{% block subtitulo %}
+Análisis de ventas e inventario de StockSmart.
+{% endblock %}
+
+{% block contenido %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/reportes.css') }}">
+
+
+
+<section class="tarjetas">
+
+    <div class="tarjeta">
+        <div class="icono">💰</div>
+        <h3>Ingresos totales</h3>
+        <h2>${{ "%.2f"|format(total_ingresos) }}</h2>
+    </div>
+
+    <div class="tarjeta">
+        <div class="icono">🛒</div>
+        <h3>Ventas registradas</h3>
+        <h2>{{ cantidad_ventas }}</h2>
+    </div>
+
+    <div class="tarjeta">
+        <div class="icono">📦</div>
+        <h3>Unidades vendidas</h3>
+        <h2>{{ unidades_vendidas }}</h2>
+    </div>
+
+    <div class="tarjeta">
+        <div class="icono">🏬</div>
+        <h3>Total de productos</h3>
+        <h2>{{ total_productos }}</h2>
+    </div>
+
+</section>
+
+
+
+<section class="graficas-reportes">
+
+    <div class="actividad grafica-reporte">
+        <h2>Ingresos por día</h2>
+        <p>Comportamiento de los ingresos registrados.</p>
+
+        <div class="contenedor-grafica">
+            <canvas id="graficaIngresos"></canvas>
+        </div>
+    </div>
+
+    <div class="actividad grafica-reporte">
+        <h2>Productos más vendidos</h2>
+        <p>Los 10 productos con mayores ventas.</p>
+
+        <div class="contenedor-grafica">
+            <canvas id="graficaProductos"></canvas>
+        </div>
+    </div>
+
+    <div class="actividad grafica-reporte">
+        <h2>Estado del inventario</h2>
+        <p>Distribución de productos según sus existencias.</p>
+
+        <div class="contenedor-grafica">
+            <canvas id="graficaInventario"></canvas>
+        </div>
+    </div>
+
+    <div class="actividad grafica-reporte">
+        <h2>Movimientos de inventario</h2>
+        <p>Entradas y salidas de productos por día.</p>
+
+        <div class="contenedor-grafica">
+            <canvas id="graficaMovimientos"></canvas>
+        </div>
+    </div>
+
+</section>
+
+
+
+<script id="datos-reportes" type="application/json">
+{
+    "ingresos": {{ ingresos_diarios | tojson }},
+    "productos": {{ productos_vendidos | tojson }},
+    "inventario": {{ estado_inventario | tojson }},
+    "movimientos": {{ movimientos_diarios | tojson }}
+}
+</script>
+
+
+
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/reportes.js') }}"></script>
+
+{% endblock %}

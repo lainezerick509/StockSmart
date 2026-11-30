@@ -1,0 +1,60 @@
+.graficas-reportes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 25px;
+    margin-bottom: 30px;
+}
+
+.grafica-reporte {
+    min-width: 0;
+    padding: 25px;
+}
+
+.grafica-reporte h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+.grafica-reporte p {
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.contenedor-grafica {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+.contenedor-grafica canvas {
+    max-width: 100%;
+}
+
+.reporte-sin-datos {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    text-align: center;
+    opacity: 0.7;
+    font-size: 14px;
+}
+
+/* ADAPTACION A PANTALLAS */
+
+@media (max-width: 1000px) {
+    .graficas-reportes {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .grafica-reporte {
+        padding: 18px;
+    }
+
+    .contenedor-grafica {
+        height: 250px;
+    }
+}
